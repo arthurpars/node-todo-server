@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>To-Do List</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 500px;
+        margin: 40px auto;
+        padding: 0 20px;
+      }
+      h1 {
+        color: #333;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+      li {
+        padding: 8px;
+        border-bottom: 1px solid #ddd;
+      }
+      input[type="text"] {
+        width: 70%;
+        padding: 8px;
+      }
+      button {
+        padding: 8px 16px;
+        background: #4caf50;
+        color: white;
+        border: none;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #45a049;
+      }
+      #message {
+        color: green;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>My To-Do List</h1>
+
+    <form id="todoForm">
+      <input
+        type="text"
+        id="taskInput"
+        placeholder="Enter a task..."
+        required
+      />
+      <button type="submit">Add Task</button>
+    </form>
+
+    <p id="message"></p>
+
+    <ul id="todoList"></ul>
+
+    <script>
+      // Load todos when page opens
+      function loadTodos() {
+        fetch("/api/todos")
+          .then(function (response) {
+            return response.json();
+          })
+          .then(function (data) {
+            const list = document.getElementById("todoList");
+            list.innerHTML = "";
+            data.todos.forEach(function (todo) {
+              const li = document.createElement("li");
+              li.textContent = todo;
+              list.appendChild(li);
+            });
+          });
+      }
+
+      // Add a new todo
+      document
+        .getElementById("todoForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          const task = document.getElementById("taskInput").value;
+
+          fetch("/api/todos", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ task: task }),
+          })
+            .then(function (response) {
+              return response.json();
+            })
+            .then(function (data) {
+              document.getElementById("message").textContent = data.message;
+              document.getElementById("taskInput").value = "";
+              loadTodos();
+              setTimeout(function () {
+                document.getElementById("message").textContent = "";
+              }, 2000);
+            });
+        });
+
+      loadTodos();
+    </script>
+  </body>
+</html>
